@@ -64,6 +64,8 @@
     #projects .mo-pc__grid { min-height: calc(200lvh - var(--padt) - var(--padb) - var(--bar)); }
   }
   #about .section-head { margin-bottom: var(--s-3); }
+  /* #services sits inside #skills, so it needs the section's top padding to land like the other anchors */
+  #services { scroll-margin-top: var(--padt); }
   .closing__cta h2 { font-size: var(--t-h1); }
   @media (min-width: 640px) and (max-width: 1023px) { .closing__cta h2 { font-size: clamp(52px, 8.5vw, 88px); max-width: 14ch; } }
   .contact-area { display: flex; align-items: center; gap: 14px; }
