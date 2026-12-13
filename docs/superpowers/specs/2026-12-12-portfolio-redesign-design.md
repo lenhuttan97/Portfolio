@@ -1,6 +1,6 @@
 # Portfolio redesign — design
 
-Date: 2026-12-12 · Status: draft, awaiting approval · Process: SDD full
+Date: 2026-12-12 · Status: implemented (commit 4ec0033) · Process: SDD full
 
 ## Intent and why
 

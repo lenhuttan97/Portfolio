@@ -16,13 +16,11 @@
 <link rel="canonical" href="https://lenhuttan97.github.io/Portfolio/">
 <link rel="icon" href="favicon.png">
 <meta name="theme-color" content="#dfdedb">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400..700&display=swap" rel="stylesheet">
+<link rel="preload" href="assets/fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/fonts/fonts.css">
 <link rel="stylesheet" href="assets/system.css">
 <link rel="stylesheet" href="assets/ui/cards.css">
 <link rel="stylesheet" href="assets/motion/motion.css">
-<link rel="stylesheet" href="assets/backgrounds/backgrounds.css">
 <link rel="stylesheet" href="assets/layout/layout.css">
 <link rel="stylesheet" href="assets/icons/icon.css">
 <style>
@@ -40,7 +38,6 @@
 </style>
 <link rel="stylesheet" href="assets/diagrams/diagram.css">
 <script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
-<script src="assets/backgrounds/backgrounds.js"></script>
 <script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
 <link rel="modulepreload" href="assets/moments/moments.js">
 <link rel="modulepreload" href="assets/moments/lib.js">
@@ -48,7 +45,7 @@
 <link rel="modulepreload" href="assets/moments/word-highlight/moment.js">
 <style>
   #skills .panel { --p-h: 560px; }
-  @media (max-width: 639px) { #skills .panel { --p-h: 480px; } #skills { --hm: 2; } #message .form { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3); } #message .grid { row-gap: var(--s-5); } #message textarea { min-height: 80px; } #message .stack-5 { gap: var(--s-3); } #message .section-head { margin-bottom: 0; } }
+  @media (max-width: 639px) { #skills .panel { --p-h: 460px; } #skills { --h: 2; --hm: 2; } #message .form { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3); } #message .grid { row-gap: var(--s-5); } #message textarea { min-height: 80px; } #message .stack-5 { gap: var(--s-3); } #message .section-head { margin-bottom: 0; } }
   @media (min-width: 640px) and (max-width: 1023px) { #skills .panel { --p-h: 400px; } }
   @media (max-width: 1023px) {
     main > section#projects[data-moment]:not(.is-live) { min-height: 200vh; min-height: 200svh; }
@@ -163,7 +160,7 @@
           <li><span class="rows__name">Website Performance Optimization</span><p>Making an existing website load faster.</p></li>
         </ul>
       </div>
-      <div class="span-7">
+      <div class="span-6 start-7">
         <div class="panel"><div class="dg" data-dg-still data-diagram='{"layout":"hub","alt":"Full-stack skills in three branches. Front end: HTML, CSS, JavaScript, React and Redux. Back end: Java and Spring. Database: PostgreSQL and Oracle.","ground":"none","motion":{"pulse":"none"},"center":{"label":"Full-stack"},"spokes":[{"label":"Front end","icon":"ui:panels-top-left","children":[{"label":"HTML","icon":"logos:html-5"},{"label":"CSS","icon":"logos:css"},{"label":"JavaScript","icon":"javascript"},{"label":"React","icon":"react"},{"label":"Redux","icon":"logos:redux"}]},{"label":"Back end","icon":"ui:server","children":[{"label":"Java","icon":"java"},{"label":"Spring","icon":"spring"}]},{"label":"Database","icon":"ui:database","children":[{"label":"PostgreSQL","icon":"postgres"},{"label":"Oracle","icon":"oracle"}]}]}'></div></div>
       </div>
     </div>
@@ -177,7 +174,7 @@
       </div>
       <div class="span-6 start-7">
         <div>
-          <form class="form" action="mailto:tan.lenhut97@gmail.com?subject=Portfolio%20enquiry" method="post" enctype="text/plain" novalidate>
+          <form class="form" action="mailto:tan.lenhut97@gmail.com?subject=Portfolio%20enquiry" method="post" enctype="text/plain">
             <div class="field"><label for="f-first">First name</label>
               <input id="f-first" name="first_name" type="text" autocomplete="given-name" required aria-describedby="f-first-err">
               <p class="field__error" id="f-first-err" hidden>Write your first name.</p></div>
@@ -242,7 +239,6 @@ document.querySelector('#message form').addEventListener('submit', e => {
 </script>
 <script type="module" src="assets/system.js"></script>
 <script type="module" src="assets/motion/motion.js"></script>
-<script type="module" src="assets/layout/layout.js"></script>
 <script type="module" src="assets/diagrams/mount.js"></script>
 
 </body>

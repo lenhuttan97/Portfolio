@@ -5,29 +5,13 @@
 
   - nav: hover menus are CSS; this adds the phone sheet, the accordion, Escape and aria-expanded, and
     closes the sheet after a tap on any link in it.
-  - tabs: [role=tablist] with [role=tab][aria-controls] and [role=tabpanel]. aria-controls may name
-    several ids (the tab's text and its screen in a frame); they are shown and hidden together.
   - text highlight: none. <p data-hl> (older markup) stays plain ink from the first frame; nothing
     changes colour on load (MO-62).
-  - FAQ: every .faq answer is open (ST-47): a <details> in .faq is opened and stays open.
-  - opening hours: <dl class="hours" data-tz="Europe/Berlin"> marks today's dt and dd .is-today in the
-    venue's time zone (each dt names its days, "Mon to Fri", "Sat and Sun", "Daily", or carries
-    data-days="mon-fri" / "sat,sun"). Without data-tz no row is marked: never the visitor's clock,
-    and an .is-today written in the markup is taken out (it would be wrong six days a week). A
-    [data-open-now] line reads "Open now, until 16:00" or "Closed, opens Tuesday at 7:30" from them, never from
-    hours marked data-assumed (the brief did not give them).
   - forms: form.form is checked on submit: aria-invalid and the reason under each field to fix, a status line, the
     focus on the first; sent by fetch only to its data-endpoint, and data-sent shown only once that answers
     (references/system.md, Forms).
   - moments: a page with [data-moment] loads assets/moments/moments.js (references/moments.md), which
     mounts the dealt moments once; data-ready waits for them.
-  - peek: [data-peek] holds rows [data-peek-to="key"] and photographs [data-peek-for="key"] (all but
-    the first hidden); the photograph changes at once (MO-07) to the row under the pointer, the
-    keyboard focus or a tap. A place's or a service's one moment (references/sections.md).
-  - phone action bar: body > nav.actionbar shows (data-bar="shown") once the hero's main button has
-    scrolled off the top, and hides (data-bar="hidden", inert) while that button, or a link or button
-    that does what one of the bar's does (the same address, or the same words), is on the screen;
-    never while the focus is in it (references/system.md, Nav).
   - visuals (assets/effects/fx.js and assets/ui/ui.js are loaded only when the page has any):
     * mounts every [data-fx] ground; only a ground inside the hero (.hero) moves, and not when its frame
       holds an object or a scene ([data-print], [data-scene], assets/objects). Every other one is
@@ -57,9 +41,6 @@
   - page tone: <html data-tone="dark|light"> from the palette's base (a dark footer stays dark).
   - pictures: lazy images are fetched once the page has loaded, so no photograph shows as an empty
     frame; one that fails to load is outlined in red and counted (<html data-broken>).
-  - guards: a [bracketed placeholder], a "(sample)" tag, a line that explains or apologises ("Names
-    and figures on this page are examples") or a printed .example address gets a red dashed outline
-    and <html data-placeholders="n">; an effect id in more than two sections sets <html data-fx-repeat>.
 */
 const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const HERE = new URL('./', import.meta.url);
@@ -111,130 +92,6 @@ function nav() {
     if (nav.classList.contains('is-open') && e.target.closest?.('a[href]')) setOpen(false);
   });
   window.matchMedia('(min-width: 1024px)').addEventListener('change', e => { if (e.matches) setOpen(false); });
-}
-
-function tabs() {
-  const parts = t => (t.getAttribute('aria-controls') || '').split(/\s+/).filter(Boolean).map(id => document.getElementById(id)).filter(Boolean);
-  document.querySelectorAll('[role="tablist"]').forEach(list => {
-    const tabs = [...list.querySelectorAll('[role="tab"]')];
-    let first = true;
-    const select = (tab, focus) => {
-      tabs.forEach(t => {
-        const on = t === tab;
-        t.setAttribute('aria-selected', String(on));
-        t.tabIndex = on ? 0 : -1;
-        parts(t).forEach(el => {
-          const was = el.hidden;
-          el.hidden = !on;
-          // a panel or a screen in a frame fades in on a chosen tab only (opacity only, nothing moves;
-          // the panel shown at load is there on the first frame, MO-62)
-          if (on && was && !first && !reduced()) el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 280, easing: 'ease-out' });
-        });
-      });
-      if (focus) tab.focus();
-    };
-    tabs.forEach((t, i) => {
-      t.addEventListener('click', () => select(t));
-      t.addEventListener('keydown', e => {
-        const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
-        if (!d) return;
-        e.preventDefault();
-        select(tabs[(i + d + tabs.length) % tabs.length], true);
-      });
-    });
-    select(tabs.find(t => t.getAttribute('aria-selected') === 'true') || tabs[0]);
-    first = false;
-  });
-}
-
-/* every FAQ answer open, for good: a <details> in .faq is opened and its summary no longer closes it */
-function faq() {
-  document.querySelectorAll('.faq details').forEach(d => {
-    d.open = true;
-    d.addEventListener('toggle', () => { if (!d.open) d.open = true; });
-    const s = d.querySelector(':scope > summary');
-    if (s) s.addEventListener('click', e => e.preventDefault());
-  });
-}
-
-/* ------------------------------------------------------------------ opening hours
-   today's row in the venue's time zone, from data-tz on the dl; never the visitor's clock */
-const DAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
-function daySet(text) {
-  const t = String(text || '').toLowerCase().replace(/\bweekdays\b/g, 'mon to fri').replace(/\bweekends?\b/g, 'sat and sun');
-  if (/\b(daily|every day|all week|mon(day)?\s*(?:-|–|to)\s*sun(day)?)\b/.test(t)) return new Set(DAYS);
-  const hits = [...t.matchAll(/\b(sun|mon|tue|wed|thu|fri|sat)[a-z]*\.?/g)];
-  if (!hits.length) return null;
-  const set = new Set();
-  for (let i = 0; i < hits.length; i++) {
-    const a = DAYS.indexOf(hits[i][1]);
-    const next = hits[i + 1];
-    const between = next ? t.slice(hits[i].index + hits[i][0].length, next.index) : '';
-    if (next && /^\s*(?:-|–|to|till|until|through)\s*$/.test(between)) {
-      const b = DAYS.indexOf(next[1]);
-      for (let d = a; ; d = (d + 1) % 7) { set.add(DAYS[d]); if (d === b) break; }
-      i++;
-    } else set.add(DAYS[a]);
-  }
-  return set;
-}
-function hours() {
-  document.querySelectorAll('dl.hours').forEach(dl => {
-    dl.querySelectorAll('.is-today').forEach(el => el.classList.remove('is-today'));
-    const tz = dl.dataset.tz;
-    if (!tz) return;
-    let today;
-    try { today = new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: tz }).format(new Date()).slice(0, 3).toLowerCase(); }
-    catch { console.warn(`system.js: hours: unknown time zone ${tz}`); return; }
-    for (const dt of dl.querySelectorAll('dt')) {
-      const days = daySet(dt.dataset.days ? dt.dataset.days.replace(/,/g, ' and ') : dt.textContent);
-      if (!days?.has(today)) continue;
-      dt.classList.add('is-today');
-      for (let dd = dt.nextElementSibling; dd && dd.tagName === 'DD'; dd = dd.nextElementSibling) dd.classList.add('is-today');
-      break;
-    }
-  });
-  openNow();
-}
-/* [data-open-now] (a line in the visit block or the hero's notice) reads "Open now, until 16:00" or
-   "Closed, opens Tuesday at 7:30" from the first dl.hours with data-tz, in the venue's time zone; its
-   own text stays when the hours cannot be read (no data-tz, a row without times) */
-const DAY_NAMES = { sun: 'Sunday', mon: 'Monday', tue: 'Tuesday', wed: 'Wednesday', thu: 'Thursday', fri: 'Friday', sat: 'Saturday' };
-function openNow() {
-  const outs = document.querySelectorAll('[data-open-now]');
-  const dl = document.querySelector('dl.hours[data-tz]');
-  if (!outs.length || !dl) return;
-  // hours the brief does not give (data-assumed on the dl or a row) never say "Open now": a visitor would walk to a
-  // door that may be shut; the line keeps its own text (empty: nothing shows)
-  if (dl.matches('[data-assumed]') || dl.querySelector('[data-assumed]')) return;
-  let parts;
-  try {
-    parts = Object.fromEntries(new Intl.DateTimeFormat('en-US', { weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: dl.dataset.tz })
-      .formatToParts(new Date()).map(p => [p.type, p.value]));
-  } catch { return; }
-  const today = DAYS.indexOf(parts.weekday.slice(0, 3).toLowerCase());
-  const nowMin = (+parts.hour % 24) * 60 + +parts.minute;
-  const span = day => {
-    for (const dt of dl.querySelectorAll('dt')) {
-      const days = daySet(dt.dataset.days ? dt.dataset.days.replace(/,/g, ' and ') : dt.textContent);
-      if (!days?.has(DAYS[day])) continue;
-      const dd = dt.nextElementSibling;
-      const m = dd && dd.tagName === 'DD' && dd.textContent.match(/(\d{1,2})(?:[:.](\d{2}))?\s*(?:to|-|–|until)\s*(\d{1,2})(?:[:.](\d{2}))?/);
-      return m ? { open: +m[1] * 60 + (+m[2] || 0), close: +m[3] * 60 + (+m[4] || 0), from: m[1] + (m[2] ? ':' + m[2] : ''), to: m[3] + (m[4] ? ':' + m[4] : ':00') } : { closed: true };
-    }
-    return null;
-  };
-  const t = span(today);
-  let text = null;
-  if (t && !t.closed && nowMin >= t.open && nowMin < t.close) text = `Open now, until ${t.to}`;
-  else {
-    for (let k = 0; k < 8 && !text; k++) {
-      const d = (today + k) % 7, s2 = span(d);
-      if (!s2 || s2.closed || (k === 0 && nowMin >= s2.open)) continue;
-      text = `Closed, opens ${k === 0 ? 'today' : k === 1 ? 'tomorrow' : DAY_NAMES[DAYS[d]]} at ${s2.from}`;
-    }
-  }
-  if (text) outs.forEach(o => { o.textContent = text; });
 }
 
 /* ------------------------------------------------------------------ forms
@@ -304,82 +161,6 @@ function forms() {
       }
     });
   });
-}
-
-/* ------------------------------------------------------------------ peek
-   a list beside one photograph that changes to the row under the pointer, the focus or a tap */
-function peek() {
-  document.querySelectorAll('[data-peek]').forEach(root => {
-    const rows = [...root.querySelectorAll('[data-peek-to]')];
-    const pics = [...root.querySelectorAll('[data-peek-for]')];
-    if (!rows.length || !pics.length) return;
-    let cur = null;
-    // the swap is instant (MO-07): the row's photograph shows, the others hide, nothing fades
-    const show = row => {
-      const pic = pics.find(p => p.dataset.peekFor === row.dataset.peekTo);
-      if (!pic || row === cur) return;
-      cur = row;
-      // the row on show is marked beside its photograph only (from 1024); stacked, the list stays plain
-      const wide = matchMedia('(min-width: 1024px)').matches;
-      rows.forEach(r => r.classList.toggle('is-on', wide && r === row));
-      pics.forEach(p => { p.hidden = p !== pic; });
-    };
-    // every photograph is fetched now, so a swap never shows an empty frame
-    pics.forEach(p => { if (p.loading === 'lazy') p.loading = 'eager'; });
-    show(rows.find(r => pics.some(p => !p.hidden && p.dataset.peekFor === r.dataset.peekTo)) || rows[0]);
-    rows.forEach(r => {
-      r.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') show(r); });
-      r.addEventListener('focusin', () => show(r));
-      r.addEventListener('click', e => { if (!e.target.closest('a, button, input, select, textarea')) show(r); });
-    });
-  });
-}
-
-/* ------------------------------------------------------------------ phone action bar
-   The bar repeats the page's main actions at a phone's foot, so it waits until the hero's main button has
-   scrolled off the top, and steps away while a link or button on the screen does what one of its own does (the
-   same address, or the same words): one screen never shows one action twice. Hidden it is inert (nothing in it
-   takes the focus or is read), and it never hides while the focus is in it. Without script it is always there,
-   and every section pads for it (system.css, --bar). */
-function actionbar() {
-  const bar = document.querySelector('body > nav.actionbar');
-  if (!bar) return;
-  const set = shown => {
-    const v = shown ? 'shown' : 'hidden';
-    if (bar.dataset.bar === v) return;
-    bar.dataset.bar = v;
-    bar.inert = !shown;
-  };
-  if (!('IntersectionObserver' in window)) { set(true); return; }
-  set(false);
-  const words = el => (el.textContent || el.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim().toLowerCase();
-  const own = [...bar.querySelectorAll('a[href], button')];
-  const hrefs = new Set(own.filter(a => a.tagName === 'A').map(a => a.href));
-  const labels = new Set(own.map(words).filter(Boolean));
-  const twins = [...document.querySelectorAll('a[href], button')].filter(el => !bar.contains(el) && ((el.tagName === 'A' && hrefs.has(el.href)) || labels.has(words(el))));
-  const hero = document.querySelector('main > :is(.hero, .section--hero)');
-  const lead = hero ? hero.querySelector('.btn--primary') || hero.querySelector('.btn') || hero : null;
-  let past = !lead; // no hero: only the twins on the screen decide
-  const onScreen = new Set();
-  const update = () => {
-    const show = past && !onScreen.size;
-    if (!show && bar.contains(document.activeElement)) return;
-    set(show);
-  };
-  if (lead) new IntersectionObserver(es => {
-    for (const e of es) past = !e.isIntersecting && e.boundingClientRect.top < 0;
-    update();
-  }).observe(lead);
-  // a twin under the bar's own strip is hidden by it, so it counts once it is above the strip
-  if (twins.length) {
-    const io = new IntersectionObserver(es => {
-      for (const e of es) { if (e.isIntersecting) onScreen.add(e.target); else onScreen.delete(e.target); }
-      update();
-    }, { rootMargin: '0px 0px -64px 0px' });
-    twins.forEach(t => io.observe(t));
-  }
-  bar.addEventListener('focusout', () => setTimeout(update));
-  update();
 }
 
 /* ------------------------------------------------------------------ visuals */
@@ -540,38 +321,6 @@ function pictures() {
   else window.addEventListener('load', () => idle(eager), { once: true });
 }
 
-/* ------------------------------------------------------------------ guards
-   Faults that shipped before: a [bracketed placeholder] or a "(sample)" tag in visible text, a line that
-   explains or apologises ("Names and figures on this page are examples", "made in code", "photographs
-   follow"), a printed .example address, and one effect in more than two sections. Each is marked so it
-   shows in every screenshot and the checker can read it: [data-placeholder] (a red dashed outline,
-   system.css) and <html data-placeholders="n">; <html data-fx-repeat="id ...">. */
-const PLACEHOLDER = /\[[^\]\n]{1,60}\]|\((?:sample|placeholder|example)[^)]{0,30}\)|\bsample (?:figure|price|name|quote|number|photo|page)s?\b|\bplaceholder\b|\bnames and figures\b|\b(?:are|is) (?:examples?|illustrative|invented)\b|\bfor illustration\b|\b(?:made|drawn|rendered) in code\b|\bphotographs? (?:follow|to follow|coming)\b|\bto be replaced\b|[\w.+-]+@[\w-]+\.example\b|\bwww\.[\w-]+\.example\b/i;
-function guards() {
-  const html = document.documentElement;
-  let n = 0;
-  const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
-    acceptNode: t => (t.parentElement?.closest('script, style, template, noscript') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
-  });
-  for (let t = walk.nextNode(); t; t = walk.nextNode()) {
-    if (PLACEHOLDER.test(t.textContent)) { t.parentElement.setAttribute('data-placeholder', ''); n++; }
-  }
-  document.querySelectorAll('img[alt]').forEach(img => { if (PLACEHOLDER.test(img.alt)) { img.setAttribute('data-placeholder', ''); n++; } });
-  // the old figures note, whatever its words
-  document.querySelectorAll('.figures-note').forEach(el => { if (!el.hasAttribute('data-placeholder')) { el.setAttribute('data-placeholder', ''); n++; } });
-  if (n) { html.dataset.placeholders = String(n); console.warn(`system.js: ${n} placeholder, sample tag, apology or .example address left in visible text`); }
-  // an effect id in at most two sections (a card group counts once; the closing band is a section)
-  const seen = new Map();
-  document.querySelectorAll('[data-fx]').forEach(el => {
-    if (el.closest('.nav')) return;   // the menu card's panel is hidden until hover: not counted
-    const sec = el.closest('section, footer') || el;
-    if (!seen.has(el.dataset.fx)) seen.set(el.dataset.fx, new Set());
-    seen.get(el.dataset.fx).add(sec);
-  });
-  const repeat = [...seen].filter(([, s]) => s.size > 2).map(([id]) => id);
-  if (repeat.length) { html.dataset.fxRepeat = repeat.join(' '); console.warn(`system.js: effect in more than two sections: ${repeat.join(', ')}`); }
-}
-
 /* ------------------------------------------------------------------ moments
    The page's one or two dealt moments (assets/moments, references/moments.md): loaded only when the page
    holds a [data-moment]; data-ready waits for them. mount is idempotent, so nothing mounts twice. */
@@ -584,15 +333,8 @@ async function moments() {
 function init() {
   try { tone(); } catch (e) { console.warn('system.js: tone', e); }
   nav();
-  tabs();
-  try { faq(); } catch (e) { console.warn('system.js: faq', e); }
-  try { hours(); } catch (e) { console.warn('system.js: hours', e); }
   try { forms(); } catch (e) { console.warn('system.js: forms', e); }
-  try { peek(); } catch (e) { console.warn('system.js: peek', e); }
-  // a bar that could not be wired stays shown, as without script, and the hero pads for it again
-  try { actionbar(); } catch (e) { console.warn('system.js: actionbar', e); const b = document.querySelector('body > nav.actionbar'); if (b) { b.dataset.bar = 'always'; b.inert = false; } }
   try { pictures(); } catch (e) { console.warn('system.js: pictures', e); }
-  try { guards(); } catch (e) { console.warn('system.js: guards', e); }
   Promise.all([
     visuals().catch(e => console.warn('system.js: visuals', e)),
     moments().catch(e => console.warn('system.js: moments', e)),

@@ -1,7 +1,7 @@
 /*
   taste-skill layout.css - layout v4 (references/layout-v4.md): one section per screen, equal left and
   right edges, the ten hero types (heroes.json) and the display tokens a font pairing sets (fonts.json).
-  Link it after system.css, ui/cards.css and backgrounds/backgrounds.css; load layout.js after system.js.
+  Link it after system.css and ui/cards.css.
 
   Section   system.css sets the rhythm: every main > section exactly one or two screens (--h), its h2
             first, --padt under its top; this file adds the heroes and the display tokens.
@@ -452,7 +452,7 @@ h1.ly-locked { white-space: nowrap; text-wrap: nowrap; }
 .ly-play:hover .ly-play__disc, .ly-play:focus-visible .ly-play__disc { transform: scale(1.06); }
 @media (max-width: 639px) { .ly-play__disc { width: 52px; height: 52px; } }
 
-/* 8. hero--statement: a quiet statement over a ground (assets/backgrounds), facts docked at the foot */
+/* 8. hero--statement: a quiet statement over a ground, facts docked at the foot */
 .hero--statement .hero__in { justify-content: space-between; }   /* the h1 top-aligned at y 120 (layout-v4.md section 3), the facts docked at the foot */
 .hero--statement h1 { font-size: var(--ly-h1-quiet); line-height: 1.1; max-width: 21ch; }
 .hero--statement .hero__lead { margin-top: var(--s-5); }
